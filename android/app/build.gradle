@@ -6,8 +6,19 @@ android {
         applicationId "ru.masterskaya.tyuner"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
+    }
+    signingConfigs {
+        fixed {
+            storeFile file("release.keystore")
+            storePassword "moi-programmy"
+            keyAlias "moi"
+            keyPassword "moi-programmy"
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.fixed }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

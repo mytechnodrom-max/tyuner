@@ -10,23 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-      - name: Положить страницу тюнера в приложение
-        run: mkdir -p android/app/src/main/assets && cp index.html android/app/src/main/assets/index.html
+      - name: Положить страницы программ в приложение
+        run: mkdir -p android/app/src/main/assets && cp *.html android/app/src/main/assets/
       - name: Собрать APK
         working-directory: android
         run: gradle assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk tyuner.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk moi-programmy.apk
       - name: Выложить APK для скачивания
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Тюнер для гитары
-          files: tyuner.apk
+          name: Мои программы
+          files: moi-programmy.apk
           make_latest: true
