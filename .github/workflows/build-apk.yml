@@ -21,12 +21,16 @@ jobs:
         run: mkdir -p android/app/src/main/assets && cp *.html android/app/src/main/assets/
       - name: Собрать APK
         working-directory: android
-        run: gradle assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk moi-programmy.apk
+        run: gradle assembleTyunerDebug assembleGolosaDebug --no-daemon
+      - run: |
+          cp android/app/build/outputs/apk/tyuner/debug/app-tyuner-debug.apk tyuner.apk
+          cp android/app/build/outputs/apk/golosa/debug/app-golosa-debug.apk golosa.apk
       - name: Выложить APK для скачивания
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Мои программы
-          files: moi-programmy.apk
+          name: Мои приложения
+          files: |
+            tyuner.apk
+            golosa.apk
           make_latest: true
