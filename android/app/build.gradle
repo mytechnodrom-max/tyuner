@@ -5,8 +5,8 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName "3.0"
+        versionCode 4
+        versionName "4.0"
     }
     signingConfigs {
         fixed {
@@ -27,8 +27,14 @@ android {
         golosa {
             dimension "app"
             applicationId "ru.masterskaya.golosa"
-            resValue "string", "app_name", "Голоса"
+            resValue "string", "app_name", "Голос"
             resValue "string", "start_page", "golosa.html"
+        }
+        ukulele {
+            dimension "app"
+            applicationId "ru.masterskaya.ukulele"
+            resValue "string", "app_name", "Укулеле тюнер"
+            resValue "string", "start_page", "ukulele.html"
         }
     }
     buildTypes {

@@ -21,10 +21,11 @@ jobs:
         run: mkdir -p android/app/src/main/assets && cp *.html android/app/src/main/assets/
       - name: Собрать APK
         working-directory: android
-        run: gradle assembleTyunerDebug assembleGolosaDebug --no-daemon
+        run: gradle assembleTyunerDebug assembleGolosaDebug assembleUkuleleDebug --no-daemon
       - run: |
           cp android/app/build/outputs/apk/tyuner/debug/app-tyuner-debug.apk tyuner.apk
           cp android/app/build/outputs/apk/golosa/debug/app-golosa-debug.apk golosa.apk
+          cp android/app/build/outputs/apk/ukulele/debug/app-ukulele-debug.apk ukulele.apk
       - name: Выложить APK для скачивания
         uses: softprops/action-gh-release@v2
         with:
@@ -33,4 +34,5 @@ jobs:
           files: |
             tyuner.apk
             golosa.apk
+            ukulele.apk
           make_latest: true

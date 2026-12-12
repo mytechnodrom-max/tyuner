@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Укулеле тюнер</title>
+<meta name="claude:search" content="Тюнер для четырёхструнной укулеле в стандартном строе Соль, До, Ми, Ля, с вариантом низкой Соли. Можно нажать на струну и услышать правильную ноту или включить микрофон, и стрелка покажет, подтянуть или ослабить струну. Тёмный деревянный фон, шкала со стрелкой и четыре кнопки-струны.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a1a12;--ink:#fbefd9;--mute:#c9b292;--acc:#ff8a2a;--ok:#7ee081;--card:#3a261b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:720px;margin:0 auto;padding:20px 16px 0}
+h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:900}
+header p{margin:4px 0 0;color:var(--mute);font-weight:700}
+.modes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.modes button{border:2px solid var(--mute);background:transparent;border-radius:999px;padding:6px 18px;font-weight:800}
+.modes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#2a1a12}
+</style>
+<header>
+  <h1>Укулеле тюнер</h1>
+  <p>Стандартный строй: Соль, До, Ми, Ля</p>
+  <div class="modes">
+    <button id="mEar" aria-pressed="true">На слух</button>
+    <button id="mMic" aria-pressed="false">Через микрофон</button>
+  </div>
+</header>
+
+<style>
+.dial{max-width:720px;margin:0 auto;padding:10px 16px}
+.gauge{position:relative;background:var(--card);border-radius:24px;padding:16px 16px 20px;text-align:center}
+.gauge svg{width:100%;max-width:520px;display:block;margin:0 auto}
+#note{font-size:clamp(56px,14vw,96px);font-weight:900;line-height:1;margin-top:-6px}
+#note small{font-size:.35em;color:var(--mute);margin-left:4px}
+#info{font-size:18px;font-weight:800;color:var(--mute);min-height:28px}
+#info.ok{color:var(--ok)}
+#needle{transition:transform .12s linear;transform-origin:260px 250px}
+</style>
+<section class="dial">
+  <div class="gauge">
+    <svg viewBox="0 0 520 270" aria-hidden="true">
+      <path d="M40 250 A220 220 0 0 1 480 250" fill="none" stroke="#5a4030" stroke-width="22" stroke-linecap="round"/>
+      <path d="M241 32 A220 220 0 0 1 279 32" fill="none" stroke="#7ee081" stroke-width="22"/>
+      <g id="ticks" stroke="#c9b292" stroke-width="3"></g>
+      <text x="40" y="214" fill="#c9b292" font-size="20" font-weight="800" text-anchor="middle">−50</text>
+      <text x="480" y="214" fill="#c9b292" font-size="20" font-weight="800" text-anchor="middle">+50</text>
+      <text x="120" y="268" fill="#c9b292" font-size="18" font-weight="800" text-anchor="middle">ниже — подтяни</text>
+      <text x="400" y="268" fill="#c9b292" font-size="18" font-weight="800" text-anchor="middle">выше — ослабь</text>
+      <g id="needle"><line x1="260" y1="250" x2="260" y2="44" stroke="#ff8a2a" stroke-width="6" stroke-linecap="round"/></g>
+      <circle cx="260" cy="250" r="14" fill="#ff8a2a"/>
+    </svg>
+    <div id="note">—</div>
+    <div id="info">Нажми на струну ниже</div>
+    <div id="meter" hidden style="margin:10px auto 0;max-width:300px;height:10px;border-radius:5px;background:#5a4030;overflow:hidden" title="Громкость микрофона"><div id="lvl" style="height:100%;width:0;background:#ff8a2a"></div></div>
+  </div>
+</section>
+
+<style>
+.strings{max-width:720px;margin:0 auto;padding:6px 16px 24px}
+.strings h2{margin:8px 0 10px;font-size:20px;font-weight:900}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.row button{background:var(--card);border:2px solid transparent;border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.row button b{font-size:24px;font-weight:900;line-height:1.1}
+.row button span{font-size:13px;color:var(--mute);font-weight:700}
+.row button.on{border-color:var(--acc)}
+.row button.hit{border-color:var(--ok)}
+#loop{margin-top:12px;display:flex;align-items:center;gap:10px;font-weight:700;color:var(--mute)}
+#loop input{width:22px;height:22px;accent-color:var(--acc)}
+.tip{max-width:720px;margin:0 auto;padding:0 16px 28px;color:var(--mute);font-size:15px}
+.tip b{color:var(--ink)}
+@media(max-width:340px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="strings">
+  <h2 id="shead">Нажми на струну — услышишь, как она должна звучать</h2>
+  <div class="row" id="row"></div>
+  <label id="loop"><input type="checkbox" id="rep"> Повторять звук, пока подстраиваю</label>
+  <label id="lowg" style="margin-top:8px;display:flex;align-items:center;gap:10px;font-weight:700;color:var(--mute)"><input type="checkbox" id="low" style="width:22px;height:22px;accent-color:var(--acc)"> Низкая Соль (толстая 4-я струна)</label>
+</section>
+<p class="tip" id="tip"><b>Как настроить на слух:</b> нажми на струну, послушай ноту и дёрни ту же струну на укулеле. Если укулеле звучит ниже, подтяни колок, а если выше, ослабь его. Когда звуки сливаются и перестают «плавать», струна настроена.</p>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S=[{n:'Соль',l:'G',o:4,f:392,s:4},{n:'До',l:'C',o:4,f:261.63,s:3},{n:'Ми',l:'E',o:4,f:329.63,s:2},{n:'Ля',l:'A',o:4,f:440,s:1}];
+const NOTES=['До','До♯','Ре','Ре♯','Ми','Фа','Фа♯','Соль','Соль♯','Ля','Ля♯','Си'];
+function drawRow(){$('row').innerHTML=S.map((s,i)=>`<button data-i="${i}"><b>${s.n}</b><span>${s.s}-я · ${s.l}${s.o}</span></button>`).join('');}drawRow();
+$('low').onchange=()=>{const g=S[0];if($('low').checked){g.o=3;g.f=196}else{g.o=4;g.f=392}drawRow();cur=-1;$('note').textContent='—';$('info').className='';$('info').textContent='Нажми на струну ниже'};
+let t='';for(let c=-50;c<=50;c+=10){const a=(c/50)*72*Math.PI/180,x1=260+Math.sin(a)*196,y1=250-Math.cos(a)*196,x2=260+Math.sin(a)*(c%50?182:172),y2=250-Math.cos(a)*(c%50?182:172);t+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}
+$('ticks').innerHTML=t;
+
+let ac=null;const ctx=()=>{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+function needle(c){c=Math.max(-50,Math.min(50,c));$('needle').style.transform=`rotate(${c/50*72}deg)`}
+
+/* ---------- ear mode ---------- */
+let cur=-1,timer=null;
+function pluck(f){
+  const a=ctx(),t0=a.currentTime;
+  const o=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();
+  o.type='sawtooth';o.frequency.value=f;o2.type='sine';o2.frequency.value=f;
+  lp.type='lowpass';lp.frequency.setValueAtTime(f*8,t0);lp.frequency.exponentialRampToValueAtTime(f*1.5,t0+2.5);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.35,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+3);
+  o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(a.destination);
+  o.start(t0);o2.start(t0);o.stop(t0+3.1);o2.stop(t0+3.1);
+}
+function playString(i){
+  cur=i;const s=S[i];
+  document.querySelectorAll('#row button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  $('note').innerHTML=`${s.n}<small>${s.l}${s.o}</small>`;
+  try{pluck(s.f)}catch(e){$('info').textContent='Звук недоступен в этом браузере';return}
+  needle(0);$('info').className='';$('info').textContent=`${s.s}-я струна · ${s.f} Гц`;
+  clearInterval(timer);if($('rep').checked)timer=setInterval(()=>pluck(S[cur].f),3000);
+}
+$('rep').onchange=()=>{clearInterval(timer);if($('rep').checked&&cur>=0&&mode==='ear')timer=setInterval(()=>pluck(S[cur].f),3000)};
+$('row').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(mode==='ear')playString(+b.dataset.i);else{cur=+b.dataset.i;document.querySelectorAll('#row button').forEach(x=>x.classList.toggle('on',x===b))}});
+
+/* ---------- mic mode ---------- */
+let mode='ear',stream=null,an=null,raf=0,buf=null,smooth=null;
+function autoCorr(b,sr){
+  let rms=0,pk=0;for(const v of b){rms+=v*v;if(Math.abs(v)>pk)pk=Math.abs(v)}rms=Math.sqrt(rms/b.length);
+  level(rms);if(rms<.004)return -1;
+  const y=b.map(v=>v/pk);
+  let a=0,z=y.length-1;const th=.2;
+  while(a<y.length/2&&Math.abs(y[a])<th)a++;while(z>y.length/2&&Math.abs(y[z])<th)z--;
+  const x=y.slice(a,z),n=x.length,c=new Float32Array(n);
+  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++)c[i]+=x[j]*x[j+i];
+  let d=0;while(d<n-1&&c[d]>c[d+1])d++;
+  let mx=-1,p=-1;for(let i=d;i<n;i++)if(c[i]>mx){mx=c[i];p=i}
+  if(p<1||p>=n-1)return -1;
+  const y1=c[p-1],y2=c[p],y3=c[p+1],A=(y1+y3-2*y2)/2,B=(y3-y1)/2;
+  return sr/(A?p-B/(2*A):p);
+}
+function tick(){
+  an.getFloatTimeDomainData(buf);const f=autoCorr(buf,ac.sampleRate);
+  if(f>60&&f<1100){
+    smooth=smooth?smooth*.7+f*.3:f;
+    let target;
+    if(cur>=0)target=S[cur];
+    else target=S.reduce((m,s)=>Math.abs(Math.log2(smooth/s.f))<Math.abs(Math.log2(smooth/m.f))?s:m);
+    const cents=1200*Math.log2(smooth/target.f);
+    const midi=Math.round(69+12*Math.log2(smooth/440));
+    $('note').innerHTML=`${NOTES[(midi%12+12)%12]}<small>${Math.round(smooth)} Гц</small>`;
+    needle(cents);
+    const ok=Math.abs(cents)<5;
+    $('info').className=ok?'ok':'';
+    $('info').textContent=ok?`Отлично! ${target.s}-я струна настроена`:`${target.s}-я струна (${target.n}): ${cents<0?'подтяни':'ослабь'} на ${Math.abs(Math.round(cents))}`;
+    document.querySelectorAll('#row button').forEach(b=>b.classList.toggle('hit',ok&&S[+b.dataset.i]===target));
+  } else smooth=null;
+  raf=requestAnimationFrame(tick);
+}
+function level(r){const p=Math.min(100,Math.round(r*600));$('lvl').style.width=p+'%'}
+async function startMic(){
+  let a;
+  try{a=ctx()}catch(e){}            // звук включаем сразу по нажатию — иначе iPhone его не запустит
+  $('meter').hidden=false;
+  try{
+    if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:'Insecure'};
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(a&&a.state==='suspended')await a.resume();
+    an=a.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);
+    a.createMediaStreamSource(stream).connect(an);
+    $('info').className='';$('info').textContent='Слушаю… дёрни одну струну';$('note').textContent='—';tick();
+  }catch(e){
+    const n=e&&e.name;
+    $('info').className='';
+    $('info').textContent=n==='NotAllowedError'?'Доступ к микрофону запрещён. Разреши его в настройках браузера для этой страницы.'
+      :n==='NotReadableError'?'Микрофон занят другой программой (например, звонком). Закрой её и попробуй снова.'
+      :n==='NotFoundError'?'Микрофон не найден.'
+      :'Здесь микрофон заблокирован. Открой файл тюнера в Chrome или Safari.';
+    $('meter').hidden=true;setMode('ear',true);
+  }
+}
+function stopMic(){cancelAnimationFrame(raf);$('meter').hidden=true;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;smooth=null;document.querySelectorAll('#row button').forEach(b=>b.classList.remove('hit'))}
+function setMode(m,keepMsg){
+  mode=m;$('mEar').setAttribute('aria-pressed',m==='ear');$('mMic').setAttribute('aria-pressed',m==='mic');
+  clearInterval(timer);
+  $('shead').textContent=m==='ear'?'Нажми на струну — услышишь, как она должна звучать':'Струна определяется сама, но можно выбрать её вручную';
+  $('loop').style.display=m==='ear'?'':'none';
+  $('tip').innerHTML=m==='ear'?'<b>Как настроить на слух:</b> нажми на струну, послушай ноту и дёрни ту же струну на укулеле. Если укулеле звучит ниже, подтяни колок, а если выше, ослабь его. Когда звуки сливаются и перестают «плавать», струна настроена.':'<b>Через микрофон:</b> поднеси телефон к укулеле и дёрни одну струну. Если стрелка слева, подтяни колок, а если справа, ослабь его. Когда стрелка в зелёной зоне, струна настроена.';
+  if(m==='mic'){startMic()}else{stopMic();if(!keepMsg){needle(0);$('info').className='';$('info').textContent='Нажми на струну ниже'}}
+}
+$('mEar').onclick=()=>setMode('ear');$('mMic').onclick=()=>setMode('mic');
+needle(0);
+}
+</script>
+</body>
+</html>
