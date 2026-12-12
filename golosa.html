@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Голоса</title>
-<meta name="claude:search" content="Программа для изменения голоса на другой человеческий: мужской, женский, детский, пожилой, нежный, грубый, шёпот. Записываешь себя, выбираешь голос, подстраиваешь высоту, тембр, хрипотцу и дыхание ползунками и слушаешь результат; можно сохранить запись. Тёмно-синий экран, большая кнопка записи и плитки голосов.">
+<title>Голос</title>
+<meta name="claude:search" content="Программа меняет записанный голос на другой человеческий: бас, баритон, тенор, альт, меццо-сопрано, сопрано, а также папа, мама, дедушка, бабушка, подросток, мальчик, девочка и шёпот. Сама определяет высоту голоса говорящего, позволяет подстроить высоту, тембр, хрипотцу и дыхание и сохранить запись. Тёмно-синий экран, кнопка записи, волна и плитки голосов по группам.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0f1b2d;--ink:#eef4ff;--mute:#9fb3cf;--acc:#ff6b4a;--card:#1a2b45;--sel:#ffd23f}
@@ -30,8 +30,9 @@ header p{margin:4px 0 0;color:var(--mute);font-weight:700}
 #status{grid-column:1/-1;font-weight:800;color:var(--mute);min-height:24px}
 </style>
 <header>
-  <h1>Голоса</h1>
+  <h1>Голос</h1>
   <p>Запиши себя и стань другим человеком</p>
+  <p id="me" style="color:var(--sel)"></p>
 </header>
 <section class="rec">
   <button id="big"><span id="bigt">Запись</span><small id="bigs">до 20 сек</small></button>
@@ -42,6 +43,7 @@ header p{margin:4px 0 0;color:var(--mute);font-weight:700}
 <style>
 .box{max-width:720px;margin:0 auto;padding:0 16px 14px}
 .box h2{margin:6px 0 10px;font-size:20px;font-weight:900}
+.grp{margin:14px 0 8px;font-size:15px;font-weight:800;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .grid button{background:var(--card);border:3px solid transparent;border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:900;font-size:17px}
@@ -63,9 +65,9 @@ header p{margin:4px 0 0;color:var(--mute);font-weight:700}
   <div class="grid" id="grid"></div>
 </section>
 <section class="box">
-  <h2>Подстрой сам</h2>
-  <div class="sl"><label for="semi">Высота голоса <b id="semiv"></b></label><input type="range" id="semi" min="-12" max="12" step="1" value="0"><small><span>ниже</span><span>выше</span></small></div>
-  <div class="sl"><label for="form">Тембр <b id="formv"></b></label><input type="range" id="form" min="-30" max="30" step="1" value="0"><small><span>большой, взрослый</span><span>маленький, лёгкий</span></small></div>
+  <h2>Подстрой выбранный голос</h2>
+  <div class="sl"><label for="semi">Высота голоса <b id="semiv"></b></label><input type="range" id="semi" min="-6" max="6" step="1" value="0"><small><span>ниже</span><span>выше</span></small></div>
+  <div class="sl"><label for="form">Тембр <b id="formv"></b></label><input type="range" id="form" min="-20" max="20" step="1" value="0"><small><span>большой, взрослый</span><span>маленький, лёгкий</span></small></div>
   <div class="sl"><label for="rough">Хрипотца <b id="roughv"></b></label><input type="range" id="rough" min="0" max="100" step="5" value="0"></div>
   <div class="sl"><label for="breath">Дыхание, мягкость <b id="breathv"></b></label><input type="range" id="breath" min="0" max="100" step="5" value="0"></div>
   <div class="ctl">
@@ -79,17 +81,27 @@ header p{margin:4px 0 0;color:var(--mute);font-weight:700}
 <script>
 {
 const $=id=>document.getElementById(id);
-const PRE=[
- {k:'man',n:'Мужской',d:'низкий',semi:-5,form:-12,rough:10,breath:0},
- {k:'woman',n:'Женский',d:'высокий',semi:6,form:17,rough:0,breath:10},
- {k:'kid',n:'Ребёнок',d:'звонкий',semi:9,form:27,rough:0,breath:0},
- {k:'old',n:'Дедушка',d:'дрожащий',semi:-3,form:-8,rough:35,breath:20,trem:1},
- {k:'soft',n:'Нежный',d:'мягкий',semi:2,form:5,rough:0,breath:45,soft:1},
- {k:'rough',n:'Грубый',d:'хриплый',semi:-4,form:-14,rough:70,breath:0},
- {k:'giant',n:'Великан',d:'очень низкий',semi:-10,form:-25,rough:20,breath:0},
- {k:'whisper',n:'Шёпот',d:'без звука',semi:0,form:0,rough:0,breath:0,whisper:1},
- {k:'deep',n:'Диктор',d:'бархатный',semi:-3,form:-6,rough:0,breath:5,soft:1}];
-$('grid').innerHTML=PRE.map(p=>`<button data-k="${p.k}" disabled>${p.n}<span>${p.d}</span></button>`).join('');
+const GROUPS=[
+ {g:'Певческие голоса',items:[
+  {k:'bass',n:'Бас',d:'самый низкий',f0:85,fs:.93},
+  {k:'bari',n:'Баритон',d:'мужской средний',f0:110,fs:.97},
+  {k:'tenor',n:'Тенор',d:'мужской высокий',f0:150,fs:1.02},
+  {k:'alto',n:'Альт',d:'женский низкий',f0:180,fs:1.12},
+  {k:'mezzo',n:'Меццо-сопрано',d:'женский средний',f0:210,fs:1.16},
+  {k:'sop',n:'Сопрано',d:'женский высокий',f0:262,fs:1.2}]},
+ {g:'Семья',items:[
+  {k:'papa',n:'Папа',d:'спокойный',f0:112,fs:1,breath:10},
+  {k:'mama',n:'Мама',d:'тёплый',f0:205,fs:1.15,breath:15},
+  {k:'ded',n:'Дедушка',d:'с дрожью',f0:120,fs:.97,trem:1,rough:35,breath:20},
+  {k:'bab',n:'Бабушка',d:'с дрожью',f0:222,fs:1.12,trem:1,rough:30,breath:25},
+  {k:'teen',n:'Подросток',d:'ломкий',f0:165,fs:1.08},
+  {k:'boy',n:'Мальчик',d:'звонкий',f0:255,fs:1.27},
+  {k:'girl',n:'Девочка',d:'тоненький',f0:292,fs:1.32}]},
+ {g:'Особые',items:[
+  {k:'whisper',n:'Шёпот',d:'без голоса',whisper:1},
+  {k:'self',n:'Мой голос',d:'чистый, без изменений',same:1}]}];
+const PRE=GROUPS.flatMap(g=>g.items);
+$('grid').outerHTML=GROUPS.map(g=>`<div class="grp">${g.g}</div><div class="grid">${g.items.map(p=>`<button data-k="${p.k}" disabled>${p.n}<span>${p.d}</span></button>`).join('')}</div>`).join('');
 
 let ac=null,src=null,stream=null,proc=null,timer=null,t0=0,chunks=[],orig=null,result=null,cur=null,player=null,busy=false;
 const MAX=20;
@@ -128,11 +140,11 @@ function finish(){
   const d=join();let s=0,e=d.length-1;while(s<e&&Math.abs(d[s])<.015)s++;while(e>s&&Math.abs(d[e])<.015)e--;
   s=Math.max(0,s-2400);e=Math.min(d.length,e+4800);
   if(e-s<ac.sampleRate*.3){status('Ничего не слышно. Попробуй ещё раз погромче.');draw(null);return}
-  orig=norm(d.slice(s,e));result=null;draw(orig);
-  document.querySelectorAll('#grid button').forEach(b=>b.disabled=false);
+  orig=norm(d.slice(s,e));result=null;draw(orig);analyse();
+  document.querySelectorAll('.grid button').forEach(b=>b.disabled=false);
   ['play','orig','save'].forEach(id=>$(id).disabled=false);
   status('Готово! Выбери голос');
-  choose(cur||'man');
+  choose(cur||'bari');
 }
 $('big').onclick=()=>{if(proc)finish();else start()};
 function norm(x,t=.9){let pk=0;for(const v of x)if(Math.abs(v)>pk)pk=Math.abs(v);if(pk>0){const k=t/pk;for(let i=0;i<x.length;i++)x[i]*=k}return x}
@@ -148,6 +160,7 @@ function fft(re,im,inv){
   if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}
 }
 
+/* ---------- шёпот: спектральный способ ---------- */
 /* ---------- смена голоса: высота и тембр отдельно (фазовый вокодер + огибающая спектра) ---------- */
 function transform(x,sr,P){
   const N=2048,H=512,half=N/2,TP=2*Math.PI,exp=TP*H/N,L=Math.round(sr/1600);
@@ -196,22 +209,111 @@ function transform(x,sr,P){
   return norm(y);
 }
 
+
+/* ---------- анализ высоты голоса (YIN) ---------- */
+function track(y,sr){
+  const D=Math.max(1,Math.round(sr/12000)),dsr=sr/D,n=Math.floor(y.length/D),x=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0;for(let j=0;j<D;j++)s+=y[i*D+j];x[i]=s/D}
+  const hop=Math.round(dsr*.01),W=Math.round(dsr*.03),tmin=Math.floor(dsr/500),tmax=Math.ceil(dsr/60),d=new Float64Array(tmax+2);
+  const fr=[];let maxE=0;
+  for(let st=0;st+W+tmax<n;st+=hop){
+    let e=0;for(let j=0;j<W;j++)e+=x[st+j]*x[st+j];e=Math.sqrt(e/W);if(e>maxE)maxE=e;
+    let run=0;d[0]=1;
+    for(let t=1;t<=tmax;t++){let s=0;for(let j=0;j<W;j++){const q=x[st+j]-x[st+j+t];s+=q*q}run+=s;d[t]=run>0?s*t/run:1}
+    let tau=-1;for(let t=tmin;t<tmax;t++){if(d[t]<.15){while(t+1<tmax&&d[t+1]<d[t])t++;tau=t;break}}
+    if(tau<0){let b=tmin;for(let t=tmin;t<tmax;t++)if(d[t]<d[b])b=t;tau=b}
+    const a0=d[tau-1],a1=d[tau],a2=d[tau+1],den=a0+a2-2*a1,tr=den?tau+(a0-a2)/(2*den):tau;
+    fr.push({f:dsr/tr,q:a1,e});
+  }
+  for(const o of fr)o.v=o.q<.3&&o.e>maxE*.06;
+  const f=fr.map(o=>o.f);
+  for(let i=0;i<fr.length;i++){if(!fr[i].v)continue;const w=[];for(let k=i-2;k<=i+2;k++)if(fr[k]&&fr[k].v)w.push(f[k]);w.sort((a,b)=>a-b);fr[i].f=w[w.length>>1]}
+  return {fr,step:hop*D,off:Math.round(W/2)*D};
+}
+function median(tr){const v=tr.fr.filter(o=>o.v).map(o=>o.f).sort((a,b)=>a-b);return v.length?v[v.length>>1]:0}
+
+/* ---------- метки периодов ---------- */
+function marks(y,sr,tr){
+  const lp=new Float32Array(y.length),a=Math.exp(-2*Math.PI*900/sr);let s=0;
+  for(let i=0;i<y.length;i++){s=s*a+y[i]*(1-a);lp[i]=s}
+  const at=t=>tr.fr[Math.max(0,Math.min(tr.fr.length-1,Math.round((t-tr.off)/tr.step)))]||{v:false,f:100};
+  const m=[];let t=0,prevV=false;
+  while(t<y.length){
+    const o=at(t);
+    if(o.v){
+      const P=sr/o.f;let lo,hi;
+      if(prevV){lo=Math.round(t-.3*P);hi=Math.round(t+.3*P)}else{lo=Math.round(t);hi=Math.round(t+P)}
+      let b=Math.max(0,lo);for(let i=Math.max(0,lo);i<=hi&&i<y.length;i++)if(lp[i]>lp[b])b=i;
+      if(m.length&&b<=m[m.length-1].t+.5*P)b=Math.round(m[m.length-1].t+P);
+      m.push({t:b,P:Math.round(P),v:true});t=b+P;prevV=true;
+    }else{const P=Math.round(sr*.01);m.push({t:Math.round(t),P,v:false});t+=P;prevV=false}
+  }
+  return m;
+}
+
+/* ---------- PSOLA: высота и тембр по отдельности ---------- */
+function resample(x,f){
+  const n=Math.floor((x.length-3)/f),y=new Float32Array(n);
+  let src=x;
+  if(f>1){src=new Float32Array(x.length);const a=Math.exp(-2*Math.PI*.42/f);let s1=0,s2=0;for(let i=0;i<x.length;i++){s1=s1*a+x[i]*(1-a);s2=s2*a+s1*(1-a);src[i]=s2}}
+  for(let i=0;i<n;i++){const p=i*f,k=Math.floor(p),u=p-k,p0=src[Math.max(0,k-1)],p1=src[k],p2=src[k+1],p3=src[k+2];
+    y[i]=p1+.5*u*(p2-p0+u*(2*p0-5*p1+4*p2-p3+u*(3*(p1-p2)+p3-p0)))}
+  return y;
+}
+function psola(x,sr,pr,f,V){
+  const y=f===1?x:resample(x,f),tr=track(y,sr),m=marks(y,sr,tr),L=x.length;
+  const out=new Float32Array(L+4000),ws=new Float32Array(L+4000);
+  const rough=(V.rough||0)/100;let ts=0,mi=0;
+  while(ts<L&&m.length){
+    const ta=ts/f;
+    while(mi<m.length-1&&Math.abs(m[mi+1].t-ta)<=Math.abs(m[mi].t-ta))mi++;
+    const g=m[mi],P=g.P;let step=P,amp=1;
+    if(g.v){let r=pr;if(V.trem)r*=1+.03*Math.sin(2*Math.PI*5.2*ts/sr);if(rough)r*=1+(Math.random()-.5)*.07*rough;step=P/r;if(rough)amp=1+(Math.random()-.5)*.6*rough}
+    const c=Math.round(ts);
+    for(let j=-P;j<P;j++){const si=g.t+j,o=c+j;if(si<0||si>=y.length||o<0||o>=out.length)continue;const w=.5-.5*Math.cos(Math.PI*(j+P)/P);out[o]+=y[si]*w*amp;ws[o]+=w}
+    ts+=Math.max(8,step);
+  }
+  const r=new Float32Array(L);for(let i=0;i<L;i++)r[i]=out[i]/Math.max(1,ws[i]);
+  return r;
+}
+function addBreath(y,sr,b){
+  if(b<=0)return y;let env=0,prev=0;const a=Math.exp(-1/(sr*.02));
+  for(let i=0;i<y.length;i++){env=env*a+Math.abs(y[i])*(1-a);const n=Math.random()*2-1,h=n-prev;prev=n;y[i]+=h*env*b*.9}
+  return y;
+}
+let srcF0=0,srcFs=1;
+function analyse(){
+  const tr=track(orig,ac.sampleRate);srcF0=median(tr);
+  srcFs=!srcF0?1:srcF0<165?1:srcF0<255?1.16:1.3;
+  $('me').textContent=srcF0?`Твой голос: около ${Math.round(srcF0)} Гц — ${srcF0<165?'мужской':srcF0<255?'женский':'детский'}`:'';
+}
+function voice(x,sr,V,O){
+  if(V.same&&!O.semi&&!O.form)return addBreath(x.slice(),sr,O.breath/100*.5);
+  if(V.whisper)return transform(x,sr,{semi:O.semi,form:O.form,rough:0,breath:0,whisper:1});
+  const base=srcF0||130;
+  const tf0=V.same?base:V.f0, tfs=V.same?srcFs:V.fs;
+  const pr=Math.max(.35,Math.min(3,tf0*Math.pow(2,O.semi/12)/base));
+  const f=Math.max(.7,Math.min(1.45,tfs*(1+O.form/100)/srcFs));
+  const y=psola(x,sr,pr/f,f,{trem:V.trem,rough:O.rough});
+  return norm(addBreath(y,sr,O.breath/100*.5));
+}
+
 /* ---------- выбор и проигрывание ---------- */
-let P={semi:0,form:0,rough:0,breath:0};
+let O={semi:0,form:0,rough:0,breath:0};
 function showVals(){
-  $('semiv').textContent=(P.semi>0?'+':'')+P.semi;$('formv').textContent=(P.form>0?'+':'')+P.form+'%';
-  $('roughv').textContent=P.rough+'%';$('breathv').textContent=P.breath+'%';
-  for(const k of ['semi','form','rough','breath'])$(k).value=P[k];
+  $('semiv').textContent=(O.semi>0?'+':'')+O.semi;$('formv').textContent=(O.form>0?'+':'')+O.form+'%';
+  $('roughv').textContent=O.rough+'%';$('breathv').textContent=O.breath+'%';
+  for(const k of ['semi','form','rough','breath'])$(k).value=O[k];
 }
 function choose(k){
-  cur=k;const pr=PRE.find(x=>x.k===k);if(pr)P=Object.assign({},pr);
-  document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  cur=k;const v=PRE.find(x=>x.k===k);O={semi:0,form:0,rough:v.rough||0,breath:v.breath||0};
+  document.querySelectorAll('.grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
   showVals();render();
 }
 function render(){
   if(!orig||busy)return;busy=true;stopPlay();status('Меняю голос…');
   setTimeout(()=>{
-    try{result=transform(orig,ac.sampleRate,P);draw(result);const pr=PRE.find(x=>x.k===cur);status('Голос: '+(pr?pr.n:'свой')+'. Слушай!');playBuf(result,P.soft)}
+    try{const v=PRE.find(x=>x.k===cur);result=voice(orig,ac.sampleRate,v,O);draw(result);status('Голос: '+v.n+'. Слушай!');playBuf(result)}
     catch(e){status('Не получилось обработать запись')}
     busy=false;
   },30);
@@ -223,12 +325,12 @@ function playBuf(d,soft){
   if(soft){const cv=a.createConvolver(),len=a.sampleRate*1.4,ir=a.createBuffer(2,len,a.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<len;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}cv.buffer=ir;const w=a.createGain();w.gain.value=.18;s.connect(cv);cv.connect(w);w.connect(out)}
   s.start();player=s;
 }
-$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)choose(b.dataset.k)});
+document.querySelector('.box').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)choose(b.dataset.k)});
 for(const k of ['semi','form','rough','breath']){
-  $(k).addEventListener('input',()=>{P[k]=+$(k).value;showVals()});
-  $(k).addEventListener('change',()=>{cur='own';P.trem=0;P.whisper=0;document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',false));render()});
+  $(k).addEventListener('input',()=>{O[k]=+$(k).value;showVals()});
+  $(k).addEventListener('change',render);
 }
-$('play').onclick=()=>{if(result)playBuf(result,P.soft);else render()};
+$('play').onclick=()=>{if(result)playBuf(result);else render()};
 $('stop').onclick=()=>{stopPlay();status('Остановлено')};
 $('orig').onclick=()=>{if(orig){playBuf(orig);status('Играет твой настоящий голос')}};
 
